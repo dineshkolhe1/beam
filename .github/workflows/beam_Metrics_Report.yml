@@ -67,6 +67,7 @@ jobs:
           python-version: default
       - name: Run Metrics Report
         uses: ./.github/actions/gradle-command-self-hosted-action
+        continue-on-error: true
         with:
           gradle-command: :beam-test-jenkins:generateMetricsReport
           arguments: --info -PinfluxDb=beam_test_metrics  -PinfluxHost='10.128.0.96' -PinfluxPort=8086
@@ -74,6 +75,7 @@ jobs:
           INFLUXDB_USER: ${{ secrets.INFLUXDB_USER }}
           INFLUXDB_USER_PASSWORD: ${{ secrets.INFLUXDB_USER_PASSWORD }}
       - name: Archive Report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Metrics Report
@@ -94,3 +96,8 @@ jobs:
 #          to: dev@beam.apache.org
 #          from: beamactions@gmail.com
 #          html_body: file://${{ github.workspace }}/.test-infra/jenkins/metrics_report/beam-metrics_report.html
+
+#     Make Beam Metrics Report non-blocking to reduce flakiness
+#     This workflow depends on external services and self-hosted runners.
+#     Marking the metrics step as non-blocking reduces CI noise while preserving reporting.
+
